@@ -39,20 +39,20 @@ stress:
 feaso_defaults:             # used only where an input is blank
   gst_registered: {value: true, placeholder: true, source: "assumption: developer is GST-registered"}
   gst_rate_pct: {value: 15, placeholder: false, source: "NZ GST rate 15% (Goods and Services Tax Act 1985 s8)"}
-  prelim_pct: {value: 12, placeholder: true, source: "cautious placeholder; replace with builder's prelims"}
+  prelim_pct: {value: 0, placeholder: true, source: "0 because the build_cost_per_m2 placeholder is an all-in builder price (prelims and margin included); set it if you enter a net trade rate"}
   prof_fees_pct: {value: 12, placeholder: true, source: "cautious placeholder; replace with design/engineering/PM quotes"}
   contingency_pct: {value: 10, placeholder: true, source: "cautious placeholder"}
   selling_pct: {value: 4, placeholder: true, source: "cautious placeholder (agent, marketing, legal)"}
-  finance_rate_pct: {value: null, placeholder: false, source: "your lender's rate"}
-  loan_to_cost_pct: {value: null, placeholder: false, source: "your lender's LTC"}
-  programme_months: {value: null, placeholder: false, source: "your programme"}
+  finance_rate_pct: {value: 10, placeholder: true, source: "cautious placeholder (no published development finance rate found); replace with your lender's rate"}
+  loan_to_cost_pct: {value: 65, placeholder: true, source: "placeholder; replace with your lender's LTC"}
+  programme_months: {value: 30, placeholder: true, source: "cautious placeholder: about 12 months design and consent + 18 months build and sell for 5-8 townhouses"}
   drawdown_factor: {value: 0.6, placeholder: true, source: "spec default: average share of development costs drawn over the programme"}
   target_margin_pct: {value: 20, placeholder: false, source: "your target"}
   margin_basis: {value: gdv, placeholder: false, source: "your choice: gdv or cost"}
-  build_cost_per_m2: {value: null, placeholder: false, source: "QS / builder quote"}
-  contributions_per_dwelling: {value: null, placeholder: false, source: "Auckland Council DC policy + Watercare IGC schedule (enter with date)"}
-  infrastructure_per_lot: {value: null, placeholder: false, source: "civil quote"}
-  consenting_legal_survey: {value: null, placeholder: false, source: "planner/surveyor/legal quotes"}
+  build_cost_per_m2: {value: 4300, placeholder: true, source: "Auckland house build typically $3,830/m2, most $3,540-4,720/m2 (checkmybuilder.co.nz, 2026 prices, read 2026-11-28); $4,300 chosen cautiously high for terraced townhouses. Replace with a QS rate"}
+  contributions_per_dwelling: {value: 46000, placeholder: true, source: "Watercare IGC 2026/27 $25,520.40 ex GST + council DC average about $20,000 ex GST +2% from 1 Jul 2026 (secondary sources devstack.co.nz / propertynz.co.nz, read 2026-11-28; NOT the investment priority areas at about $48,000). Check the council DC estimator per site"}
+  infrastructure_per_lot: {value: 60000, placeholder: true, source: "cautious placeholder, no published source: civil works, service connections, driveway/JOAL, demolition share, per dwelling. Replace with a civil quote"}
+  consenting_legal_survey: {value: 180000, placeholder: true, source: "cautious placeholder, no published source: resource + building consent fees, planner, surveyor, geotech, legal, title issue for a 5-8 unit job. Replace with quotes"}
 
 expected_land_price:
   rating_valuation_factor: {value: null, placeholder: false, source: "your factor; rating valuations are not openly published (unverified)"}
@@ -97,4 +97,7 @@ access_deduction_pct: {value: 15, placeholder: true, source: "share of site lost
 
 # Comparable new-build sale prices, entered by you (spec section 4: manual provider first). Without one, GDV and the feaso are "needs input".
 # - {suburb: Mt Albert, typology: townhouses, price: 1150000, gst_inclusive: true, source: "3 sales, 12 Example St etc.", date: 2026-11-01}
-comparables: []
+comparables:   # asking prices of townhouses in Mount Albert (Ray White Mt Albert listings read 2026-11-28; NOT sold prices, new-build status not confirmed)
+  - {suburb: Mount Albert, typology: townhouses, price: 950000, gst_inclusive: true, placeholder: true, source: "cautious: between listed asking prices $849,000 (19/17 Lyon Ave) and 'over $1,060,000' (30A Stewart Rd), Ray White Mt Albert, read 2026-11-28; not sold prices", date: 2026-11-28}
+  - {suburb: Avondale, typology: townhouses, price: 820000, gst_inclusive: true, placeholder: true, source: "no Avondale data found; set cautiously below the Mt Albert placeholder. Replace with real Avondale new-build sales", date: 2026-11-28}
+  - {suburb: Morningside, typology: townhouses, price: 950000, gst_inclusive: true, placeholder: true, source: "no Morningside data; Mt Albert placeholder used", date: 2026-11-28}

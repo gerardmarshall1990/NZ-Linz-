@@ -7,6 +7,8 @@ from backend.sitefinder import auckland, screen
 MHU = "Residential - Mixed Housing Urban Zone"
 CFG = copy.deepcopy(auckland.config())
 CFG["comparables"] = [{"suburb": "Mt Albert", "typology": "townhouses", "price": 1_150_000, "source": "test comparable", "date": "2026-11-01"}]
+for _k in ("build_cost_per_m2", "contributions_per_dwelling", "infrastructure_per_lot", "consenting_legal_survey", "finance_rate_pct", "loan_to_cost_pct", "programme_months"):
+    CFG["feaso_defaults"][_k] = {"value": None, "placeholder": False, "source": "blank for the test"}
 FULL = dict(build_cost_per_m2=3_500, contributions_per_dwelling=35_000, infrastructure_per_lot=40_000, consenting_legal_survey=120_000,
             finance_rate_pct=9, loan_to_cost_pct=65, programme_months=24)
 

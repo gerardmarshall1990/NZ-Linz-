@@ -195,8 +195,9 @@ def proposals(site: dict, ylds: dict, fl: list[dict], cfg: dict | None = None, o
         else: ov.setdefault("build_cost_per_unit", 0)          # vacant lots: no building; civil works sit in infrastructure_per_lot
         if comp:
             ov["sale_price_per_unit"] = comp["price"]; p["sale_price_source"] = f"{comp.get('source')} ({comp.get('date')})"
+            if comp.get("placeholder"): p.setdefault("_extra_ph", []).append("sale_price_per_unit")
         inp, ph = base_inputs(cfg, ov)
-        p["placeholders"] = ph + (["land_per_unit_m2"] if y.get("placeholder") else [])
+        p["placeholders"] = ph + (["land_per_unit_m2"] if y.get("placeholder") else []) + p.pop("_extra_ph", [])
         p["inputs"] = {k: getattr(inp, k) for k in feaso.Inputs.__dataclass_fields__}
         miss = inp.missing()
         if miss:
@@ -215,7 +216,7 @@ def proposals(site: dict, ylds: dict, fl: list[dict], cfg: dict | None = None, o
         p["inputs"] = {k: getattr(inp, k) for k in feaso.Inputs.__dataclass_fields__}
         p["key_constraint"] = high_flags[0]["reason"] if high_flags else (f"yield basis: {y['basis']}")
         out.append(p)
-    out.sort(key=lambda p: (p["rlv"] is not None, p["rlv"] or 0, (p["yield"].get("base") or 0)), reverse=True)
+    out.sort(key=lambda p: (p["rlv"] is not None, p["rlv"] or 0, p.get("gdv_gross") is not None, (p["yield"].get("base") or 0)), reverse=True)
     return out
 
 
