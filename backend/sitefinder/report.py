@@ -171,7 +171,7 @@ def build(site_key: str) -> bytes:
                 ["Professional fees", m(c["prof_fees"])], ["Contingency", m(c["contingency"])], ["Contributions + Watercare", m(c["contributions"])],
                 ["Infrastructure / site works", m(c["infrastructure"])], ["Consenting, legal, survey", m(c["consenting_legal_survey"])], ["Selling costs", m(c["selling"])],
                 ["Finance (capitalised)", m(fz["finance"])], ["Land", f"{m(fz['land_price'])}  ({head.get('land_basis')})"], ["Profit", m(fz["profit"])],
-                ["Margin on GDV / on cost", f"{pct(fz['margin_on_gdv'])} / {pct(fz['margin_on_cost'])}"], ["Residual land value", m(head.get("rlv"))]]
+                ["Margin on GDV / on cost", f"{pct(fz['margin_on_gdv'])} / {pct(fz['margin_on_cost'])}"], ["Residual land value", m(head.get("rlv"), "none at the target margin")]]
         R.append(_table(rows, [38 * mm, colw - 38 * mm], bold_first=True))
         if head.get("margin_drivers"): R.append(Paragraph(esc("Margin looks too high: biggest levers " + ", ".join(f"{d['input']} (-{d['margin_drop_pts']:.1f} pts per 10%)" for d in head["margin_drivers"])), S["warn"]))
     else:
