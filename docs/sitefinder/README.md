@@ -25,6 +25,7 @@ It is a **screening tool**: yields are rough, rates are yours, and anything it c
 | Listings (paste: `address | price | url` per line, or CSV `address,price,url`) | UI "Paste listings" (`/api/sf/listings/paste`, `/api/sf/listings/csv`) |
 | Title search results you ordered | UI "Import titles" (CSV: title_no, owners, estate, legal_access, easements_covenants, source, search_date) |
 | Ranked CSV | `/api/sf/sites.csv` |
+| Live workbook (Google Sheets / Excel) | `python3 -m backend.sitefinder.workbook out/sitefinder/site_finder.xlsx`, then upload to Drive (converts to a Google Sheet). Inputs tab drives every result; Sites tab has filters, a lot-scale rank and the full feaso per row as formulas; Dashboard has the top 20, suburb summary and charts |
 | One-page PDF | detail panel "One-page PDF" (`/api/sf/sites/{site_key}/pdf`) |
 | Tests | `make test` (all) or `pytest tests/test_sitefinder_*.py` |
 
