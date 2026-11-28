@@ -16,6 +16,7 @@ import datetime as dt
 import sys
 from openpyxl import Workbook
 from openpyxl.comments import Comment
+from openpyxl.workbook.defined_name import DefinedName
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.datavalidation import DataValidation
@@ -58,7 +59,7 @@ INPUTS = [
 ]
 PCT_KEYS = {"target_margin_pct", "prelim_pct", "prof_fees_pct", "contingency_pct", "selling_pct", "finance_rate_pct", "loan_to_cost_pct"}
 
-COLS = ["Rank (lot-scale sites, best margin with free land at the suburb's price)", "Site key", "Address", "Suburb", "Zone", "Site area (m2)", "Road frontage (m)", "Parcels", "Title(s)", "Title type",
+COLS = ["Rank at export (lot-scale; sort the margin column to re-rank after changing inputs)", "Site key", "Address", "Suburb", "Zone", "Site area (m2)", "Road frontage (m)", "Parcels", "Title(s)", "Title type",
         "Existing footprint (m2)", "High-severity flags", "Flags", "PC120 affects", "Site class", "Typology (choose)",
         "Townhouses low", "Townhouses base", "Townhouses high", "Apartments low", "Apartments base", "Apartments high",
         "Units (selected case)", "GFA per unit (m2)", "Sale price per unit incl GST ($)", "GDV gross ($)", "GDV net of GST ($)", "Construction ($)",
@@ -68,6 +69,51 @@ COLS = ["Rank (lot-scale sites, best margin with free land at the suburb's price
         "Map", "Suburb townhouse price (lookup)", "Suburb apartment price (lookup)"]
 L = {name: get_column_letter(i + 1) for i, name in enumerate(COLS)}
 BE = "Break-even sale price per unit, free land ($)"
+NAMES = {5: "in_case_label", 6: "in_target_margin", 7: "in_gst_registered", 8: "in_gst_rate", 9: "in_build_m2", 10: "in_prelims", 11: "in_fees",
+         12: "in_contingency", 13: "in_contributions", 14: "in_infrastructure", 15: "in_consenting", 16: "in_selling", 17: "in_rate", 18: "in_ltc",
+         19: "in_months", 20: "in_drawdown", 21: "in_gfa_th", 22: "in_gfa_apt", 24: "in_band_outlier", 25: "in_band_strong", 26: "in_band_viable",
+         29: "in_case", 30: "in_gst_div", 31: "in_k", 32: "in_b"}
+
+
+def site_class(flags):
+    f = flags or ""
+    if "masterplan-scale" in f: return "Masterplan-scale (1 ha+)"
+    if "existing buildings cover" in f: return "Large existing buildings"
+    return "Lot-scale"
+
+
+def margin_free_land(units, price, gfa, cfg):
+    """Python twin of the Sites-tab formulas at the export inputs (tests check it against feaso.py)."""
+    d = {k: auckland.val(v) for k, v in cfg["feaso_defaults"].items()}
+    if not units or not price or any(d.get(k) is None for k in ("build_cost_per_m2", "finance_rate_pct", "loan_to_cost_pct", "programme_months")): return None
+    g = 1 + d["gst_rate_pct"] / 100 if d["gst_registered"] else 1
+    k = d["loan_to_cost_pct"] / 100 * d["finance_rate_pct"] / 100 * d["programme_months"] / 12; b = k / (1 - k / 2)
+    net = units * price / g; cons = units * gfa * d["build_cost_per_m2"]
+    pfc = cons * d["prelim_pct"] / 100 + cons * (1 + d["prelim_pct"] / 100) * (d["prof_fees_pct"] + d["contingency_pct"]) / 100
+    sell = net * d["selling_pct"] / 100
+    costs = cons + pfc + units * (d["contributions_per_dwelling"] + d["infrastructure_per_lot"]) + d["consenting_legal_survey"] + sell
+    fin0 = b * d["drawdown_factor"] * (costs - sell)
+    return (net - costs - fin0) / net
+
+
+def rank_sites(rows, cfg):
+    """Default typology, site class, and the export-time rank (lot-scale only, best margin with free land at the suburb's price). Returned in rank order."""
+    comps = {(x["suburb"], x["typology"]): x["price"] for x in cfg.get("comparables") or []}
+    default = comps.get(("Mount Albert", "townhouses"))
+    gfa = {"Townhouses": cfg["typologies"]["townhouses"]["gfa_per_unit_m2"], "Apartments": cfg["typologies"]["low_rise_apartments"]["gfa_per_unit_m2"]}
+    rows = [dict(s) for s in rows]
+    for s in rows:
+        y = s["yields"] or {}; th = y.get("townhouses") or {}; ap = y.get("low_rise_apartments") or {}
+        s["_typ"] = "Townhouses" if th.get("status") == "estimate" and (th.get("base") or 0) > 0 else ("Apartments" if ap.get("status") == "estimate" else "")
+        s["_class"] = site_class(s["flags"])
+        units = (th if s["_typ"] == "Townhouses" else ap).get("base") if s["_typ"] else None
+        price = comps.get((s["suburb"], "townhouses"), default) if s["_typ"] == "Townhouses" else comps.get((s["suburb"], "low_rise_apartments"))
+        s["_mf"] = margin_free_land(units, price, gfa.get(s["_typ"], 0), cfg) if s["_typ"] else None
+        s["_rank"] = None
+    ranked = sorted([s for s in rows if s["_class"] == "Lot-scale" and s["_mf"] is not None], key=lambda s: -s["_mf"])
+    for i, s in enumerate(ranked, 1): s["_rank"] = i
+    return ranked + [s for s in rows if s["_rank"] is None]
+
 MF = "Margin on GDV with free land"
 
 
@@ -135,6 +181,7 @@ def build(path: str) -> dict:
     for row, label, f, fmt in helpers:
         wi[f"A{row}"] = label; wi[f"B{row}"] = f; wi[f"B{row}"].number_format = fmt
     wi["D32"] = "Finance = b x (land + drawdown x costs excluding land and selling). Same model as the tool's feaso (interest on the average drawn balance, capitalised)."
+    for r_, nm in NAMES.items(): wb.defined_names[nm] = DefinedName(nm, attr_text=f"Inputs!$B${r_}")
     dv = DataValidation(type="list", formula1='"Low,Base,High"', allow_blank=False); wi.add_data_validation(dv); dv.add("B5")
     dv2 = DataValidation(type="list", formula1='"Yes,No"', allow_blank=False); wi.add_data_validation(dv2); dv2.add("B7")
 
@@ -163,8 +210,9 @@ def build(path: str) -> dict:
     ws = wb.create_sheet("Sites")
     for i, h in enumerate(COLS, start=1): ws.cell(row=1, column=i, value=h)
     _head(ws, 1, len(COLS)); ws.row_dimensions[1].height = 48
+    ok = rank_sites(ok, cfg)
     n = len(ok); last = n + 1
-    I = lambda r: f"Inputs!$B${r}"
+    I = lambda r: NAMES[r]
     for r, s in enumerate(ok, start=2):
         y = s["yields"] or {}; th = y.get("townhouses") or {}; ap = y.get("low_rise_apartments") or {}
         zone = s["zone_name"]
@@ -173,7 +221,8 @@ def build(path: str) -> dict:
             "Site key": s["site_key"], "Address": s["address"] or "(no address)", "Suburb": s["suburb"] or "", "Zone": auckland.short(zone),
             "Site area (m2)": round(s["area"] or 0), "Road frontage (m)": round(s["frontage"], 1) if s["frontage"] is not None else None,
             "Parcels": s["parcels"], "Title(s)": s["titles"], "Title type": s["ttypes"], "Existing footprint (m2)": round(s["footprint"] or 0),
-            "High-severity flags": s["highs"], "Flags": s["flags"] or "", "PC120 affects": "Yes" if s["pc120"] else "No", "Typology (choose)": typ,
+            "High-severity flags": s["highs"], "Flags": s["flags"] or "", "PC120 affects": "Yes" if s["pc120"] else "No", "Typology (choose)": s["_typ"],
+            "Site class": s["_class"], COLS[0]: s["_rank"],
             "Townhouses low": th.get("low"), "Townhouses base": th.get("base"), "Townhouses high": th.get("high"),
             "Apartments low": ap.get("low") if ap.get("status") == "estimate" else None, "Apartments base": ap.get("base") if ap.get("status") == "estimate" else None,
             "Apartments high": ap.get("high") if ap.get("status") == "estimate" else None,
@@ -206,9 +255,6 @@ def build(path: str) -> dict:
                      f'IF({c("Margin on GDV at your land price")}>={I(24)},"OUTLIER: check inputs",IF({c("Margin on GDV at your land price")}>={I(25)},"Strong",'
                      f'IF({c("Margin on GDV at your land price")}>={I(26)},"Viable","Reject")))))'),
             "Headroom ($)": f'=IF(OR({Y}="",{c("Your land price ($, enter)")}=""),"",{c("Residual land value ($)")}-{c("Your land price ($, enter)")})',
-            "Site class": f'=IF(ISNUMBER(SEARCH("masterplan-scale",{c("Flags")})),"Masterplan-scale (1 ha+)",IF(ISNUMBER(SEARCH("existing buildings cover",{c("Flags")})),"Large existing buildings","Lot-scale"))',
-            COLS[0]: (f'=IF(OR({c(MF)}="",{c("Site class")}<>"Lot-scale"),"",COUNTIFS(${L["Site class"]}$2:${L["Site class"]}${last},"Lot-scale",${L[MF]}$2:${L[MF]}${last},">"&{c(MF)})'
-                      f'+COUNTIFS(${L["Site class"]}$2:{c("Site class")},"Lot-scale",${L[MF]}$2:{c(MF)},{c(MF)}))'),
         }
         if s["lat"] and s["lon"]:
             f["Map"] = f'=HYPERLINK("https://www.google.com/maps/search/?api=1&query={float(s["lat"]):.6f},{float(s["lon"]):.6f}","Map")'

@@ -39,3 +39,13 @@ def test_workbook_margin_at_land_price_matches_feaso():
     i = replace(I, sale_price_per_unit=1_600_000)
     *_, m = closed_form(i, 1_500_000)
     assert F.evaluate(i, 1_500_000)["margin_on_gdv"] == pytest.approx(m, abs=1e-9)
+
+
+def test_export_rank_margin_matches_feaso():
+    from backend.sitefinder import auckland, workbook
+    cfg = auckland.config(); d = {k: auckland.val(v) for k, v in cfg["feaso_defaults"].items()}
+    i = F.Inputs(units=7, sale_price_per_unit=950_000, gfa_per_unit_m2=120, **{k: d[k] for k in ("build_cost_per_m2", "prelim_pct", "prof_fees_pct", "contingency_pct",
+                 "contributions_per_dwelling", "infrastructure_per_lot", "consenting_legal_survey", "finance_rate_pct", "loan_to_cost_pct", "programme_months",
+                 "drawdown_factor", "selling_pct", "target_margin_pct", "margin_basis", "gst_registered")})
+    assert workbook.margin_free_land(7, 950_000, 120, cfg) == pytest.approx(F.evaluate(i, 0)["margin_on_gdv"], abs=1e-9)
+    assert workbook.site_class("masterplan-scale site (6.2 ha)") == "Masterplan-scale (1 ha+)" and workbook.site_class("") == "Lot-scale"
