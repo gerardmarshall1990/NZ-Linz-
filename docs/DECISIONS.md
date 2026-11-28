@@ -54,3 +54,10 @@ The owner said the rules are public and the tool should find and check them itse
 - Parking spaces per unit is an editable, flagged assumption on the Develop tab (blank = 2, from config/transport_rules.yaml). The report shows the unit count and driveway result at 0, 1 and 2.
 - Rules stay `owner_verified = false` until the owner confirms the spot-checks; nothing was relabelled.
 - The four bed rules can each be typed with a clause, or marked "not stated in the standard" by the owner after checking their own copy.
+
+## Development Site Finder (owner spec docs/sitefinder/SPEC.md, 2026-11-28)
+- Built as package `backend/sitefinder/` in this repo, reusing core.sites, zone lookup, overlays and rules; its own tables go in a separate `sitefinder` PostGIS schema (owner decision 2026-11-28, instead of SQLite, because assemblage needs spatial queries).
+- All thresholds and assumptions in `config/sitefinder.yaml` (the spec's "config.yaml"; kept with the other config files).
+- New feaso in `backend/sitefinder/feaso.py` (RLV bisection, finance on average drawn balance iterated with land in the balance, GST toggle, JV). The existing `backend/app/devfin.py` is left unchanged for the existing Develop tab.
+- Defaults: percentages carry cautious placeholders flagged `placeholder: true`; dollar rates (build cost/m2, contributions, infrastructure, consenting, sale prices) stay blank and give "needs input". Reconciles the spec's "defaults flagged as placeholders" with 0.4 item 10 (see CONFLICTS 12).
+- JV: the landowner shares profit only when it is positive; a loss stays with the developer. Equity multiple is None when the loan covers all costs.

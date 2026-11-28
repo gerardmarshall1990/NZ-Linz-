@@ -13,3 +13,4 @@ docs/sources_manual/*/*
 .pytest_cache/
 bootstrap_timings.log
 out/
+venv/

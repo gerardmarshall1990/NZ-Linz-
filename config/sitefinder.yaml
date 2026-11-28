@@ -1,0 +1,59 @@
+# Development Site Finder: every threshold and assumption. Printed on every report.
+# Dollar rates are BLANK until you enter them (no invented prices: MASTER_SPEC 0.4 item 10). Percentages carry cautious placeholders,
+# flagged `placeholder: true`; anything computed with a placeholder is labelled "Uses placeholder inputs: not decision-grade".
+region: Auckland            # Auckland only; zone logic lives in backend/sitefinder/auckland.py
+
+scope:
+  local_boards: []          # empty = all of Auckland, e.g. [Albert-Eden, Puketāpapa]
+  suburbs: []
+
+gates:
+  target_zones:             # zones whose typologies we target; anything else is rejected with a reason
+    - Residential - Terrace Housing and Apartment Building Zone
+    - Residential - Mixed Housing Urban Zone
+    - Residential - Mixed Housing Suburban Zone
+    - Business - Mixed Use Zone
+    - Business - Town Centre Zone
+  min_site_m2: {value: 600, placeholder: true, source: "your threshold; change to suit"}
+  reject_title_types: [Leasehold, Unit Title]    # unless a whole-complex candidate is imported on request
+  blocking_overlays:        # overlay present on the site => reject (major overlays); others are flags
+    - Historic Heritage Overlay Extent of Place
+    - Significant Ecological Areas Overlay
+    - Outstanding Natural Features Overlay
+    - Outstanding Natural Landscapes Overlay
+
+bands:                      # on margin_on_gdv, checked top-down
+  - {min: 0.50, label: "OUTLIER: verify inputs"}
+  - {min: 0.30, label: strong}
+  - {min: 0.20, label: viable}
+  - {min: null, label: reject}
+underwrite_band_note: "Underwrite on the 25-30% band when comparing deals; 50% is a discovery filter, not an underwriting assumption."
+
+stress:
+  construction_pct: 15
+  sale_price_pct: -10
+  programme_months: 6
+  rate_pts: 1
+
+feaso_defaults:             # used only where an input is blank
+  gst_registered: {value: true, placeholder: true, source: "assumption: developer is GST-registered"}
+  gst_rate_pct: {value: 15, placeholder: false, source: "NZ GST rate 15% (Goods and Services Tax Act 1985 s8)"}
+  prelim_pct: {value: 12, placeholder: true, source: "cautious placeholder; replace with builder's prelims"}
+  prof_fees_pct: {value: 12, placeholder: true, source: "cautious placeholder; replace with design/engineering/PM quotes"}
+  contingency_pct: {value: 10, placeholder: true, source: "cautious placeholder"}
+  selling_pct: {value: 4, placeholder: true, source: "cautious placeholder (agent, marketing, legal)"}
+  finance_rate_pct: {value: null, placeholder: false, source: "your lender's rate"}
+  loan_to_cost_pct: {value: null, placeholder: false, source: "your lender's LTC"}
+  programme_months: {value: null, placeholder: false, source: "your programme"}
+  drawdown_factor: {value: 0.6, placeholder: true, source: "spec default: average share of development costs drawn over the programme"}
+  target_margin_pct: {value: 20, placeholder: false, source: "your target"}
+  margin_basis: {value: gdv, placeholder: false, source: "your choice: gdv or cost"}
+  build_cost_per_m2: {value: null, placeholder: false, source: "QS / builder quote"}
+  contributions_per_dwelling: {value: null, placeholder: false, source: "Auckland Council DC policy + Watercare IGC schedule (enter with date)"}
+  infrastructure_per_lot: {value: null, placeholder: false, source: "civil quote"}
+  consenting_legal_survey: {value: null, placeholder: false, source: "planner/surveyor/legal quotes"}
+
+expected_land_price:
+  rating_valuation_factor: {value: null, placeholder: false, source: "your factor; rating valuations are not openly published (unverified)"}
+
+consent_history_check: false   # spec 7c, default OFF

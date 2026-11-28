@@ -16,3 +16,6 @@
 
 ## Roster coverage multiplier: 1.4 (2026-10-17) vs 1.0 (2026-10-19)
 On 2026-10-17 the owner confirmed a roster cover multiplier of 1.4 and 4 positions per 8 beds. On 2026-10-19 the owner gave their own sums for a 6-bed home (2 staff in total at $800 each, about $1,000 a week of everything else) and I saved cover multiplier 1.0, 1 staff per 3 beds, with the cook, manager, clinical lead, utilities, insurance, repairs and audit lines at 0 (counted inside the misc figure). The later instruction is in force; the owner should confirm with an operator, as in BLOCKERS item 13. These are saved in the database as owner-entered, so they show on My inputs and can be changed there.
+
+## 12. Site Finder defaults (2026-11-28)
+The Site Finder spec asks for default feaso inputs flagged as placeholders; MASTER_SPEC 0.4 item 10 says no invented prices or rates. Resolution: cautious placeholder percentages (prelims, fees, contingency, selling, drawdown) flagged and labelled "not decision-grade"; all dollar rates and sale prices blank until the owner enters them.
