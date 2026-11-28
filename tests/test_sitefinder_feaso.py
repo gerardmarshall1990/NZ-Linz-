@@ -151,3 +151,9 @@ def test_blank_inputs_need_input_not_numbers():
     assert F.Inputs(units=3, build_cost_per_unit=1).missing().count("gfa_per_unit_m2") == 0
     with pytest.raises(F.NeedsInput):
         F.evaluate(replace(BASE, land_price=None))
+
+
+def test_breakeven_sale_price():
+    # FIN at land 0, 20% on cost: costs = 800,000 + F, F = (2/19) x 480,000 = 50,526.32 -> total 850,526.32
+    # price P with P - 850,526.32 = 0.2 x 850,526.32 -> P = 1,020,631.58
+    assert F.breakeven_sale_price(FIN, 0) == A(1_020_631.58, abs=1.5)

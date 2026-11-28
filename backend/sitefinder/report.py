@@ -156,7 +156,8 @@ def build(site_key: str) -> bytes:
         y = head.get("yield") or {}
         R.append(_table([["Typology", head["label"]], ["Yield (rough estimate)", f"low {y.get('low')} / base {y.get('base')} / high {y.get('high')} {y.get('unit', '')}" if y.get("base") is not None else (y.get("reason") or "unverified")],
                          ["Yield basis", y.get("basis") or "-"], ["Indicative GDV (gross)", m(head.get("gdv_gross"))], ["Residual land value", m(head.get("rlv"), head.get("rlv_reason") or "needs input")],
-                         ["Headroom", m(head.get("headroom"), head.get("headroom_status") or "unverified")], ["Margin band", head.get("band")], ["Key constraint", head.get("key_constraint") or "-"]],
+                         ["Headroom", m(head.get("headroom"), head.get("headroom_status") or "unverified")],
+                         ["Break-even sale price", (m(head.get("breakeven_sale_price")) + f" per unit to meet the target margin at land {m(head['feaso']['land_price'])}") if head.get("breakeven_sale_price") else "n/a"], ["Margin band", head.get("band")], ["Key constraint", head.get("key_constraint") or "-"]],
                         [32 * mm, colw - 32 * mm], bold_first=True))
     else: R.append(Paragraph("No proposable typology (see gates).", S["p"]))
     if len(props) > 1:
@@ -174,7 +175,7 @@ def build(site_key: str) -> bytes:
         R.append(_table(rows, [38 * mm, colw - 38 * mm], bold_first=True))
         if head.get("margin_drivers"): R.append(Paragraph(esc("Margin looks too high: biggest levers " + ", ".join(f"{d['input']} (-{d['margin_drop_pts']:.1f} pts per 10%)" for d in head["margin_drivers"])), S["warn"]))
     else:
-        R.append(Paragraph(esc("Needs input: " + ", ".join(head.get("needs_input") or ["no proposal"])) + ". Enter your rates and a comparable sale price; no figures are shown until then.", S["warn"]))
+        R.append(Paragraph(esc("Needs input: " + ", ".join(head.get("needs_input") or [])) + ". Enter your rates and a comparable sale price; no figures are shown until then." if head.get("needs_input") else esc(head.get("rlv_reason") or "no feasibility for this typology"), S["warn"]))
     st = s.get("stress")
     if st:
         R += [Paragraph("Stress cases (land held fixed)", S["h2"]),

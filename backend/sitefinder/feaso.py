@@ -153,6 +153,17 @@ def residual_land_value(i: Inputs, target_margin_pct: float | None = None, basis
     return {"rlv": (lo + hi) / 2, "reason": None, "iterations": it, "basis": b, "target": tm}
 
 
+def breakeven_sale_price(i: Inputs, land_price: float = 0.0, tol: float = 1.0) -> float:
+    """Sale price per unit (as entered, GST-inclusive if registered) at which the target margin is met at this land price. Bisection."""
+    i.require(); lo, hi = 0.0, max(i.sale_price_per_unit, 1.0)
+    while margin(replace(i, sale_price_per_unit=hi), land_price) < i.target_margin_pct / 100: hi *= 2
+    while hi - lo > tol:
+        mid = (lo + hi) / 2
+        if margin(replace(i, sale_price_per_unit=mid), land_price) < i.target_margin_pct / 100: lo = mid
+        else: hi = mid
+    return hi
+
+
 def headroom(rlv: float | None, expected_land_price: float | None, source: str | None) -> dict:
     if rlv is None: return {"headroom": None, "status": "no residual land value"}
     if expected_land_price is None: return {"headroom": None, "status": "unverified: no asking price and no rating valuation"}

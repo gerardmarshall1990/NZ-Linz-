@@ -207,12 +207,13 @@ def proposals(site: dict, ylds: dict, fl: list[dict], cfg: dict | None = None, o
         r = feaso.residual_land_value(inp)
         p["rlv"] = r["rlv"]; p["rlv_reason"] = r["reason"]
         h = feaso.headroom(r["rlv"], elp, elp_src); p["headroom"] = h["headroom"]; p["headroom_status"] = h["status"]
-        land = elp if elp is not None else r["rlv"]
+        land = elp if elp is not None else (r["rlv"] if r["rlv"] is not None else 0.0)
+        p["breakeven_sale_price"] = feaso.breakeven_sale_price(inp, land)
         if land is not None:
             ev = feaso.evaluate(inp, land); p["feaso"] = ev; p["band"] = feaso.band(ev["margin_on_gdv"])
             p["stress"] = feaso.stress(inp, land, cfg["stress"])
             if p["band"].startswith("OUTLIER"): p["margin_drivers"] = feaso.margin_drivers(inp, land)[:3]
-            p["land_basis"] = elp_src or "land at residual land value (no asking price or valuation)"
+            p["land_basis"] = elp_src or ("land at residual land value (no asking price or valuation)" if r["rlv"] is not None else "land at $0: no positive residual land value")
         p["inputs"] = {k: getattr(inp, k) for k in feaso.Inputs.__dataclass_fields__}
         p["key_constraint"] = high_flags[0]["reason"] if high_flags else (f"yield basis: {y['basis']}")
         out.append(p)
@@ -227,9 +228,11 @@ def score(gs: list[dict], fl: list[dict], props: list[dict]) -> tuple[float | No
     high = sum(f["severity"] == "high" for f in fl); unv = sum(g["result"] == UNVERIFIED for g in gs)
     if head and head.get("headroom") is not None: base, why = head["headroom"], f"headroom ${head['headroom']:,.0f} on {head['label'].lower()}"
     elif head and head.get("rlv") is not None: base, why = head["rlv"], f"residual land value ${head['rlv']:,.0f} on {head['label'].lower()} (no expected price)"
+    elif head and head.get("breakeven_sale_price"):
+        base, why = 1e12 / head["breakeven_sale_price"] / 1000, f"no positive residual land value; break-even ${head['breakeven_sale_price']:,.0f} per unit ({head['label'].lower()}, lower ranks higher)"
     elif head and head["yield"].get("base"):
         cap = auckland.val(auckland.config().get("rank_yield_cap", 50)) or 50; y = head["yield"]["base"]
-        base, why = min(y, cap) * 1000.0, f"base yield {y} {head['yield']['unit']} ({head['label'].lower()}){f', ranked as {cap} (cap)' if y > cap else ''}; feaso needs input"
+        base, why = float(min(y, cap)) / 100, f"no sale price for this suburb/typology; base yield {y} {head['yield']['unit']} ({head['label'].lower()}){f', ranked as {cap} (cap)' if y > cap else ''}; feaso needs input"
     else: return 0.0, "no proposable typology"
     s = base * (0.75 ** high) * (0.9 ** unv)
     return s, f"{why}; {high} high-severity flag(s) (x0.75 each), {unv} unverified gate(s) (x0.9 each)"
