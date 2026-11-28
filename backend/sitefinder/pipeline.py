@@ -117,7 +117,16 @@ def assemblages(cfg: dict | None = None, bbox: tuple | None = None, min_shared_m
     return [{"parcel_ids": sorted(g), "group": site_key(g), "basis": sorted(set().union(*(why[x] for x in g)))} for g in groups.values() if len(g) > 1]
 
 
-def run_candidates(bbox: tuple | None = None, limit: int | None = None, progress=print) -> dict:
+def _screen_one(t) -> dict:
+    pids, grp = t
+    try:
+        r = run_site(pids, "linz", assemblage_group=grp)
+        return {"ok": int(r["status"] == "ok"), "rejected": int(bool(r.get("rejected")))}
+    except Exception as e:
+        return {"error": {"parcel_ids": pids, "error": f"{type(e).__name__}: {e}", "trace": traceback.format_exc(limit=2)}}
+
+
+def run_candidates(bbox: tuple | None = None, limit: int | None = None, progress=print, workers: int = 1, skip_checked_since: str | None = None) -> dict:
     """Off-market run: every candidate parcel, then every assemblage group. Idempotent (upsert by site_key). Errors are logged per site, never fatal."""
     cfg = auckland.reload()
     with conn() as c: run_id = c.execute("INSERT INTO sitefinder.runs (kind, params) VALUES ('candidates', %s) RETURNING id", (Jsonb({"bbox": bbox, "limit": limit}),)).fetchone()["id"]
@@ -125,12 +134,23 @@ def run_candidates(bbox: tuple | None = None, limit: int | None = None, progress
     member = {pid: g["group"] for g in groups for pid in g["parcel_ids"]}
     errors, n, rej = [], 0, 0
     todo = [([pid], member.get(pid)) for pid in ids] + [(g["parcel_ids"], g["group"]) for g in groups]
-    for i, (pids, grp) in enumerate(todo, 1):
-        try:
-            r = run_site(pids, "linz", assemblage_group=grp); n += r["status"] == "ok"; rej += bool(r.get("rejected"))
-        except Exception as e:
-            errors.append({"parcel_ids": pids, "error": f"{type(e).__name__}: {e}", "trace": traceback.format_exc(limit=2)})
-        if i % 200 == 0: progress(f"{i}/{len(todo)} sites")
+    if skip_checked_since:   # resume an interrupted run: skip sites already screened since that time
+        with conn() as c:
+            done = {r["site_key"] for r in c.execute("SELECT site_key FROM sitefinder.sites WHERE source = 'linz' AND last_checked >= %s", (skip_checked_since,))}
+        skipped = len(todo); todo = [t for t in todo if site_key(t[0]) not in done]; skipped -= len(todo)
+        progress(f"resume: skipping {skipped} sites screened since {skip_checked_since}")
+    if workers > 1:
+        import multiprocessing as mp
+        with mp.get_context("fork").Pool(workers) as pool:
+            for i, out in enumerate(pool.imap_unordered(_screen_one, todo, chunksize=20), 1):
+                n += out.get("ok", 0); rej += out.get("rejected", 0)
+                if "error" in out: errors.append(out["error"])
+                if i % 200 == 0: progress(f"{i}/{len(todo)} sites")
+    else:
+        for i, t in enumerate(todo, 1):
+            out = _screen_one(t); n += out.get("ok", 0); rej += out.get("rejected", 0)
+            if "error" in out: errors.append(out["error"])
+            if i % 200 == 0: progress(f"{i}/{len(todo)} sites")
     with conn() as c:
         if not bbox and not limit:   # full run: drop assemblage candidates this run no longer produces (unless you are tracking a deal on one)
             gone = c.execute("""DELETE FROM sitefinder.sites s WHERE s.site_key LIKE '%%+%%' AND s.source = 'linz' AND NOT (s.site_key = ANY(%s))
