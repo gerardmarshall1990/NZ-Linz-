@@ -20,14 +20,14 @@ def hits(text: str):
 
 def test_no_outcome_claims_in_any_user_facing_string_or_prompt():
     bad = []
-    for py in (ROOT / "backend" / "app").glob("*.py"):
+    for py in [*(ROOT / "backend" / "app").glob("*.py"), *(ROOT / "backend" / "sitefinder").glob("*.py")]:
         for s in strings(py):
             if len(s) > 12 and hits(s): bad.append((py.name, s[:90], hits(s)))
-    for html in (ROOT / "backend" / "app" / "static").glob("*.html"):
+    for html in [*(ROOT / "backend" / "app" / "static").glob("*.html"), *(ROOT / "backend" / "sitefinder" / "static").glob("*.html")]:
         t = re.sub(r"<script.*?</script>|<style.*?</style>", lambda m: m.group(0) if "script" in m.group(0)[:8] else "", html.read_text(), flags=re.S)
         if hits(html.read_text()): bad.append((html.name, "", hits(html.read_text())))
     for cfg in (ROOT / "config").glob("*.yaml"):
-        if cfg.name.startswith(("rh_", "deal", "bed", "rates", "listing", "timeline")) and hits(cfg.read_text()): bad.append((cfg.name, "", hits(cfg.read_text())))
+        if cfg.name.startswith(("rh_", "deal", "bed", "rates", "listing", "timeline", "sitefinder")) and hits(cfg.read_text()): bad.append((cfg.name, "", hits(cfg.read_text())))
     assert not bad, bad
 
 def test_agent_system_prompt_is_clean_and_has_the_hard_rules():

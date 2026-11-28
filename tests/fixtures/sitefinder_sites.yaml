@@ -1,0 +1,423 @@
+# Fill owner_expected per gate (zone/area/access/overlays/title: PASS, REJECT or unverified) after checking each site yourself.
+# Rows you fill are enforced by tests/test_sitefinder_fixture.py.
+- parcel_id: 4961922
+  category: development-ready
+  address: 13 Watea Road, Sandringham, Auckland
+  area_m2: 838
+  zone: MHU
+  titles:
+  - NA406/170 (Freehold)
+  tool_gates:
+    zone: PASS
+    area: PASS
+    access: PASS
+    overlays: PASS
+    title: PASS
+  tool_reasons: []
+  owner_expected: {}
+  owner_note: ''
+- parcel_id: 4762301
+  category: development-ready
+  address: 9 Lyon Avenue, Mount Albert, Auckland
+  area_m2: 805
+  zone: Mixed Use
+  titles:
+  - NA241/23 (Freehold)
+  tool_gates:
+    zone: PASS
+    area: PASS
+    access: PASS
+    overlays: PASS
+    title: PASS
+  tool_reasons: []
+  owner_expected: {}
+  owner_note: ''
+- parcel_id: 5008093
+  category: development-ready
+  address: 18 Powell Street, Avondale, Auckland
+  area_m2: 1046
+  zone: MHS
+  titles:
+  - NA1C/1343 (Freehold)
+  tool_gates:
+    zone: PASS
+    area: PASS
+    access: PASS
+    overlays: PASS
+    title: PASS
+  tool_reasons: []
+  owner_expected: {}
+  owner_note: ''
+- parcel_id: 5064896
+  category: development-ready
+  address: 173 Carrington Road, Mount Albert, Auckland
+  area_m2: 1657
+  zone: MHU
+  titles:
+  - NA508/236 (Freehold)
+  tool_gates:
+    zone: PASS
+    area: PASS
+    access: PASS
+    overlays: PASS
+    title: PASS
+  tool_reasons: []
+  owner_expected: {}
+  owner_note: ''
+- parcel_id: 5093807
+  category: flood-affected
+  address: 5 Wagener Place, Mount Albert, Auckland
+  area_m2: 5716
+  zone: Mixed Use
+  titles:
+  - NA4D/1254 (Freehold)
+  tool_gates:
+    zone: PASS
+    area: PASS
+    access: PASS
+    overlays: PASS
+    title: PASS
+  tool_reasons: []
+  owner_expected: {}
+  owner_note: ''
+- parcel_id: 4932849
+  category: flood-affected
+  address: 30 Sheppard Avenue, Wesley, Auckland
+  area_m2: 826
+  zone: THAB
+  titles:
+  - NA51D/198 (Freehold)
+  tool_gates:
+    zone: PASS
+    area: PASS
+    access: PASS
+    overlays: PASS
+    title: PASS
+  tool_reasons: []
+  owner_expected: {}
+  owner_note: ''
+- parcel_id: 4893663
+  category: flood-affected
+  address: 1108A New North Road, Mount Albert, Auckland
+  area_m2: 1524
+  zone: MHU
+  titles:
+  - NA1931/6 (Freehold)
+  tool_gates:
+    zone: PASS
+    area: PASS
+    access: PASS
+    overlays: PASS
+    title: PASS
+  tool_reasons: []
+  owner_expected: {}
+  owner_note: ''
+- parcel_id: 4876191
+  category: cross-lease
+  address: 20 Willcott Street, Mount Albert, Auckland
+  area_m2: 1075
+  zone: THAB
+  titles:
+  - NA124C/922 (Cross lease)
+  - NA81C/900 (Cross lease)
+  tool_gates:
+    zone: PASS
+    area: PASS
+    access: PASS
+    overlays: PASS
+    title: PASS
+  tool_reasons: []
+  owner_expected: {}
+  owner_note: ''
+- parcel_id: 4933416
+  category: cross-lease
+  address: 21 Locarno Avenue, Sandringham, Auckland
+  area_m2: 1095
+  zone: MHS
+  titles:
+  - NA29D/1254 (Cross lease)
+  - NA29D/1255 (Cross lease)
+  - NA29D/1256 (Cross lease)
+  - NA29D/1257 (Cross lease)
+  - NA29D/1258 (Cross lease)
+  - NA29D/1259 (Cross lease)
+  - NA29D/1260 (Cross lease)
+  - NA29D/1261 (Cross lease)
+  tool_gates:
+    zone: PASS
+    area: PASS
+    access: PASS
+    overlays: PASS
+    title: PASS
+  tool_reasons: []
+  owner_expected: {}
+  owner_note: ''
+- parcel_id: 5104038
+  category: cross-lease
+  address: 3 Highland Road, Mount Albert, Auckland
+  area_m2: 798
+  zone: MHS
+  titles:
+  - NA117B/186 (Cross lease)
+  - NA117B/187 (Cross lease)
+  tool_gates:
+    zone: PASS
+    area: PASS
+    access: PASS
+    overlays: PASS
+    title: PASS
+  tool_reasons: []
+  owner_expected: {}
+  owner_note: ''
+- parcel_id: 5010834
+  category: landlocked / rear (no road parcel touching)
+  address: null
+  area_m2: 1020
+  zone: MHU
+  titles:
+  - NA481/276 (Freehold)
+  tool_gates:
+    zone: PASS
+    area: PASS
+    access: unverified
+    overlays: PASS
+    title: PASS
+  tool_reasons:
+  - 'access: no road frontage found: access by right-of-way easement possible but
+    needs the title documents'
+  owner_expected: {}
+  owner_note: ''
+- parcel_id: 5013320
+  category: landlocked / rear (no road parcel touching)
+  address: null
+  area_m2: 629
+  zone: MHS
+  titles:
+  - NA1845/62 (Freehold)
+  tool_gates:
+    zone: PASS
+    area: PASS
+    access: unverified
+    overlays: PASS
+    title: PASS
+  tool_reasons:
+  - 'access: no road frontage found: access by right-of-way easement possible but
+    needs the title documents'
+  owner_expected: {}
+  owner_note: ''
+- parcel_id: 4866272
+  category: landlocked / rear (no road parcel touching)
+  address: null
+  area_m2: 740
+  zone: MHU
+  titles:
+  - NA51B/338 (Freehold)
+  tool_gates:
+    zone: PASS
+    area: PASS
+    access: unverified
+    overlays: PASS
+    title: PASS
+  tool_reasons:
+  - 'access: no road frontage found: access by right-of-way easement possible but
+    needs the title documents'
+  owner_expected: {}
+  owner_note: ''
+- parcel_id: 4842243
+  category: unit title
+  address: G02/14 Margaret Avenue, Mount Albert, Auckland
+  area_m2: 615
+  zone: MHU
+  titles:
+  - 1015534 (Unit Title)
+  - 1015535 (Unit Title)
+  - 1015536 (Unit Title)
+  - 1015537 (Unit Title)
+  - 1015538 (Unit Title)
+  - 1015539 (Unit Title)
+  - 1015540 (Unit Title)
+  - 1015541 (Unit Title)
+  - 1015542 (Unit Title)
+  - 1015543 (Unit Title)
+  - 1015544 (Unit Title)
+  - 1015545 (Unit Title)
+  - 1015546 (Unit Title)
+  - 1015547 (Unit Title)
+  - 1015548 (Unit Title)
+  - 1015549 (Unit Title)
+  - 1015550 (Unit Title)
+  - 1015551 (Unit Title)
+  - 1015552 (Unit Title)
+  - 1015553 (Unit Title)
+  - 1015554 (Unit Title)
+  - 1015555 (Unit Title)
+  - 1015556 (Unit Title)
+  - 1015557 (Unit Title)
+  - 1015558 (Unit Title)
+  - 1015559 (Unit Title)
+  - 1015560 (Unit Title)
+  - 1015561 (Unit Title)
+  - 1015562 (Unit Title)
+  - 1015563 (Unit Title)
+  - 1015564 (Unit Title)
+  - 1015565 (Unit Title)
+  - 1015566 (Unit Title)
+  - 1015567 (Unit Title)
+  - 1015568 (Unit Title)
+  - 1015569 (Unit Title)
+  - 1015570 (Unit Title)
+  - 1015571 (Unit Title)
+  - 1015572 (Unit Title)
+  - 1015573 (Unit Title)
+  - 1015574 (Unit Title)
+  - 1015575 (Unit Title)
+  - 1015576 (Unit Title)
+  - 1015577 (Unit Title)
+  - 1015578 (Unit Title)
+  - 1015579 (Unit Title)
+  - 1015580 (Unit Title)
+  - 1015581 (Unit Title)
+  - 1015582 (Unit Title)
+  - 1015583 (Unit Title)
+  - 1058625 (Unit Title)
+  - 1089896 (Supplementary Record Sheet)
+  tool_gates:
+    zone: PASS
+    area: PASS
+    access: PASS
+    overlays: PASS
+    title: REJECT
+  tool_reasons:
+  - 'title: title is Unit Title (import as a whole-complex candidate to override)'
+  owner_expected: {}
+  owner_note: ''
+- parcel_id: 4871861
+  category: unit title
+  address: null
+  area_m2: 608
+  zone: MHU
+  titles:
+  - 1087472 (Unit Title)
+  - 1087473 (Unit Title)
+  - 1087474 (Unit Title)
+  - 1087475 (Unit Title)
+  - 1087476 (Unit Title)
+  - 1087477 (Unit Title)
+  - 1087478 (Unit Title)
+  - 1087479 (Unit Title)
+  - 1087480 (Unit Title)
+  - 1087481 (Unit Title)
+  - 1087482 (Unit Title)
+  - 1087483 (Unit Title)
+  - 1087484 (Unit Title)
+  - 1087485 (Unit Title)
+  - 1087486 (Unit Title)
+  - 1087487 (Supplementary Record Sheet)
+  tool_gates:
+    zone: PASS
+    area: PASS
+    access: PASS
+    overlays: PASS
+    title: REJECT
+  tool_reasons:
+  - 'title: title is Unit Title (import as a whole-complex candidate to override)'
+  owner_expected: {}
+  owner_note: ''
+- parcel_id: 7309773
+  category: major overlay
+  address: 31A Cradock Street, Avondale, Auckland
+  area_m2: 12465
+  zone: MHS
+  titles:
+  - 1170036 (Unit Title)
+  - 1170037 (Unit Title)
+  - NA44D/1119 (Supplementary Record Sheet)
+  - NA78A/891 (Unit Title)
+  - NA78A/893 (Unit Title)
+  - NA78A/894 (Unit Title)
+  - NA78A/895 (Unit Title)
+  - NA78A/897 (Unit Title)
+  - NA78A/898 (Unit Title)
+  tool_gates:
+    zone: PASS
+    area: PASS
+    access: PASS
+    overlays: PASS
+    title: REJECT
+  tool_reasons:
+  - 'title: title is Unit Title (import as a whole-complex candidate to override)'
+  owner_expected: {}
+  owner_note: ''
+- parcel_id: 4912404
+  category: major overlay
+  address: 27 St Jude Street, Avondale, Auckland
+  area_m2: 3282
+  zone: THAB
+  titles:
+  - 797571 (Leasehold)
+  - NA544/255 (Freehold)
+  tool_gates:
+    zone: PASS
+    area: PASS
+    access: PASS
+    overlays: REJECT
+    title: REJECT
+  tool_reasons:
+  - 'overlays: major overlay blocks development: Historic Heritage Extent of Place
+    (53% of site)'
+  - 'title: title is Leasehold (import as a whole-complex candidate to override)'
+  owner_expected: {}
+  owner_note: ''
+- parcel_id: 5137917
+  category: non-target zone
+  address: 43 Mount Royal Avenue, Mount Albert, Auckland
+  area_m2: 741
+  zone: SH
+  titles:
+  - NA47A/138 (Freehold)
+  tool_gates:
+    zone: REJECT
+    area: PASS
+    access: PASS
+    overlays: PASS
+    title: PASS
+  tool_reasons:
+  - 'zone: zone Residential - Single House Zone is not a target zone (THAB, MHU, MHS,
+    Mixed Use, Town Centre)'
+  owner_expected: {}
+  owner_note: ''
+- parcel_id: 5181678
+  category: non-target zone
+  address: 3A Ferner Avenue, Mount Albert, Auckland
+  area_m2: 805
+  zone: SH
+  titles:
+  - NA1951/77 (Freehold)
+  tool_gates:
+    zone: REJECT
+    area: PASS
+    access: PASS
+    overlays: PASS
+    title: PASS
+  tool_reasons:
+  - 'zone: zone Residential - Single House Zone is not a target zone (THAB, MHU, MHS,
+    Mixed Use, Town Centre)'
+  owner_expected: {}
+  owner_note: ''
+- parcel_id: 6688831
+  category: too small
+  address: 12 Himikera Avenue, Avondale, Auckland
+  area_m2: 401
+  zone: MHU
+  titles:
+  - 50137 (Freehold)
+  tool_gates:
+    zone: PASS
+    area: REJECT
+    access: PASS
+    overlays: PASS
+    title: PASS
+  tool_reasons:
+  - 'area: site area 401 m2 is below the 600 m2 minimum'
+  owner_expected: {}
+  owner_note: ''

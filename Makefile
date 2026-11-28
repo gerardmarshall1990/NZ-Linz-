@@ -87,6 +87,7 @@ app-db:
 	$(PSQL) -f db/sql/98_digest_crm.sql
 	$(PSQL) -f db/sql/98_dev.sql
 	$(PSQL) -f db/sql/98_screen.sql
+	$(PSQL) -f db/sql/98_sitefinder.sql
 	$(PSQL) -f db/sql/98_outreach.sql
 	$(PSQL) -f db/sql/98_scale.sql
 	$(PSQL) -f db/sql/98_importers.sql

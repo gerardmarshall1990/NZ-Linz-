@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Site Finder</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{--ink:#1b1f24;--muted:#5b6470;--faint:#8a929c;--rule:#e3e6ea;--bg:#fbfbfa;--panel:#fff;--accent:#1f4e79;--accent-soft:#e8f0f8;
+  --good:#1e6b45;--good-soft:#e6f3ec;--warn:#9a5b00;--warn-soft:#fbf1e2;--bad:#a1262b;--bad-soft:#f8e7e7;--hi:#fffbe6;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font:13px/1.45 var(--sans);color:var(--ink);background:var(--bg);display:grid;grid-template-rows:auto 1fr;font-feature-settings:"tnum" 1}
+header{display:flex;align-items:center;gap:14px;padding:10px 18px;border-bottom:1px solid var(--rule);background:var(--panel)}
+header h1{font-size:15px;margin:0;font-weight:650;letter-spacing:-.01em;white-space:nowrap}header .sub{color:var(--muted);font-size:12px}
+header .sp{flex:1}
+button,.btn{font:inherit;border:1px solid var(--rule);background:#fff;border-radius:6px;padding:5px 10px;cursor:pointer;color:var(--ink);text-decoration:none;white-space:nowrap}
+button:hover,.btn:hover{border-color:#c7ccd2}button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+input,select,textarea{font:inherit;border:1px solid var(--rule);border-radius:6px;padding:5px 8px;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+main{display:grid;grid-template-columns:minmax(560px,1.25fr) 1fr;min-height:0}
+#left{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--rule);background:var(--panel)}
+.filters{display:flex;gap:8px;padding:10px 14px;border-bottom:1px solid var(--rule);align-items:center;flex-wrap:wrap}
+.filters .count{color:var(--muted);margin-left:auto;font-size:12px}
+.tablewrap{overflow:auto;flex:1}
+table.sites{width:100%;border-collapse:collapse}
+table.sites th{position:sticky;top:0;background:#f6f7f8;text-align:left;font-weight:600;font-size:11.5px;color:var(--muted);padding:7px 8px;border-bottom:1px solid var(--rule);cursor:pointer;user-select:none;white-space:nowrap}
+table.sites th.num,table.sites td.num{text-align:right}
+table.sites th[data-dir=asc]::after{content:" ▲";font-size:9px}table.sites th[data-dir=desc]::after{content:" ▼";font-size:9px}
+table.sites td{padding:6px 8px;border-bottom:1px solid #f0f1f3;vertical-align:top}
+table.sites tr:hover td{background:#fafbfc}table.sites tr.sel td{background:var(--accent-soft)}
+td .addr{font-weight:550}td .muted{color:var(--muted);font-size:11.5px}
+.chip{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11px;font-weight:600;white-space:nowrap}
+.b-strong{background:var(--good-soft);color:var(--good)}.b-viable{background:var(--accent-soft);color:var(--accent)}.b-reject{background:var(--bad-soft);color:var(--bad)}
+.b-out{background:var(--warn-soft);color:var(--warn)}.b-unv{background:#eef0f2;color:var(--muted)}
+#right{position:relative;min-height:0}#map{position:absolute;inset:0}
+#drawer{position:absolute;top:34%;left:0;right:0;bottom:0;background:var(--panel);border-left:1px solid var(--rule);box-shadow:0 -8px 24px rgba(20,30,40,.08);border-top:1px solid var(--rule);overflow:auto;transform:translateY(105%);transition:transform .18s ease;z-index:500}
+#drawer.open{transform:none}
+.dh{position:sticky;top:0;background:var(--panel);padding:14px 18px 10px;border-bottom:1px solid var(--rule);z-index:2}
+.dh h2{margin:0;font-size:16px;font-weight:650;letter-spacing:-.01em}.dh .meta{color:var(--muted);font-size:12px;margin-top:2px}
+.dh .acts{display:flex;gap:6px;margin-top:8px}
+section{padding:12px 18px;border-bottom:1px solid var(--rule)}section h3{margin:0 0 8px;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:650}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:3px 12px}.kv dt{color:var(--muted)}.kv dd{margin:0}
+.list{margin:0;padding:0;list-style:none}.list li{padding:4px 0;border-bottom:1px dashed #eef0f2;display:flex;gap:8px}.list li:last-child{border:0}
+.sev{font-size:10.5px;font-weight:700;min-width:74px;text-transform:uppercase;letter-spacing:.03em}
+.sev-high,.r-REJECT{color:var(--bad)}.sev-medium{color:var(--warn)}.sev-low{color:var(--muted)}.sev-unverified,.r-unverified{color:var(--faint)}.r-PASS{color:var(--good)}
+table.mini{width:100%;border-collapse:collapse}table.mini td,table.mini th{padding:4px 6px;border-bottom:1px solid #f0f1f3;text-align:left;font-weight:normal}
+table.mini th{color:var(--muted);font-size:11.5px}table.mini td.num,table.mini th.num{text-align:right}table.mini tr.head td{font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 10px}.grid label{display:flex;flex-direction:column;font-size:11.5px;color:var(--muted);gap:2px}
+.grid input,.grid select{width:100%}.ph{background:var(--hi)}
+.note{font-size:12px;color:var(--muted)}.warnbox{background:var(--warn-soft);color:var(--warn);padding:7px 10px;border-radius:6px;font-size:12px;margin:6px 0}
+.why{font-size:13px;line-height:1.55}
+.modal{position:fixed;inset:0;background:rgba(20,25,30,.35);display:none;align-items:center;justify-content:center;z-index:1000}.modal.open{display:flex}
+.modal .box{background:#fff;border-radius:10px;padding:18px;width:min(640px,92vw);max-height:86vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.18)}
+.modal textarea{width:100%;height:180px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+footer.disc{font-size:11px;color:var(--faint);padding:12px 18px}
+.big{font-size:20px;font-weight:650;letter-spacing:-.01em}.stat{display:flex;gap:22px;flex-wrap:wrap}.stat div span{display:block;font-size:11px;color:var(--muted)}.stat div span.big{font-size:20px;color:var(--ink);font-weight:650}
+</style></head><body>
+<header>
+  <h1>Site Finder</h1><span class="sub">Auckland development sites · screening estimates</span><span class="sp"></span>
+  <input id="addr" placeholder="Address, e.g. 22 Highland Road, Mount Albert" style="width:300px">
+  <button class="primary" onclick="byAddress()">Screen address</button>
+  <button onclick="openModal('listing')">Paste listings</button>
+  <button onclick="openModal('titles')">Import titles</button>
+  <button onclick="runCandidates()">Run off-market</button>
+  <a class="btn" href="/api/sf/sites.csv">CSV</a>
+  <button onclick="openModal('deals')">Deals</button>
+  <button onclick="openModal('assump')">Assumptions</button>
+</header>
+<main>
+ <div id="left">
+  <div class="filters">
+   <input id="q" placeholder="Filter address / suburb" oninput="debounce(load)">
+   <select id="zone" onchange="load()"><option value="">All target zones</option></select>
+   <select id="band" onchange="load()"><option value="">All bands</option><option>strong</option><option>viable</option><option>reject</option><option>OUTLIER: verify inputs</option><option>unverified</option></select>
+   <label class="note"><input type="checkbox" id="rej" onchange="load()"> rejected</label>
+   <span class="count" id="count"></span>
+  </div>
+  <div class="tablewrap"><table class="sites"><thead><tr>
+   <th data-k="score" class="num">#</th><th data-k="address">Site</th><th data-k="zone_name">Zone</th><th data-k="area_m2" class="num">Area m²</th>
+   <th data-k="typology">Headline</th><th data-k="base_yield" class="num">Yield</th><th data-k="rlv" class="num">RLV</th><th data-k="headroom" class="num">Headroom</th>
+   <th data-k="band">Band</th><th data-k="worst_margin" class="num">Worst</th><th data-k="high_flags" class="num">Flags</th></tr></thead><tbody id="rows"></tbody></table></div>
+ </div>
+ <div id="right"><div id="map"></div><div id="drawer"></div></div>
+</main>
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="box" id="mbox"></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const $=s=>document.querySelector(s), fmt=x=>x==null?'—':(x<0?'−$':'$')+Math.abs(Math.round(x)).toLocaleString('en-NZ'), pct=x=>x==null?'—':(x*100).toFixed(1)+'%';
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const short={"Residential - Terrace Housing and Apartment Building Zone":"THAB","Residential - Mixed Housing Urban Zone":"MHU","Residential - Mixed Housing Suburban Zone":"MHS","Business - Mixed Use Zone":"Mixed Use","Business - Town Centre Zone":"Town Centre","Residential - Single House Zone":"Single House"};
+const bandChip=b=>{const c=!b||b==='unverified'?'b-unv':b.startsWith('OUTLIER')?'b-out':b==='strong'?'b-strong':b==='viable'?'b-viable':'b-reject';return `<span class="chip ${c}">${esc(b||'unverified')}</span>`};
+let DATA=[],SORT={k:'score',dir:'desc'},CFG=null,CUR=null,t;
+function debounce(f){clearTimeout(t);t=setTimeout(f,250)}
+async function api(u,o){const r=await fetch(u,o?{method:o.method||'POST',headers:{'content-type':'application/json'},body:JSON.stringify(o.body)}:{});if(r.status===401){location='/login';return}if(!r.ok)throw new Error((await r.json()).detail||r.status);return r.json()}
+const map=L.map('map',{zoomControl:true}).setView([-36.88,174.72],13);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);
+let layer=L.geoJSON(null,{style:f=>({color:f.properties.rejected?'#a1262b':'#1f4e79',weight:1.2,fillOpacity:f.properties.rejected?.08:.25}),onEachFeature:(f,l)=>l.on('click',()=>openSite(f.properties.site_key))}).addTo(map), selLayer=null;
+async function load(){
+  const p=new URLSearchParams({rejected:$('#rej').checked});if($('#zone').value)p.set('zone',$('#zone').value);if($('#band').value)p.set('band',$('#band').value);if($('#q').value)p.set('q',$('#q').value);
+  const d=await api('/api/sf/sites?'+p);DATA=d.sites;$('#count').textContent=`${d.counts.ok} candidates · ${d.counts.rej} rejected`;render();
+  const g=await api('/api/sf/geojson?rejected='+$('#rej').checked);layer.clearLayers();layer.addData(g);if(g.features.length&&!CUR)map.fitBounds(layer.getBounds(),{maxZoom:16});
+}
+function render(){
+  const k=SORT.k,s=SORT.dir==='asc'?1:-1;DATA.sort((a,b)=>{const x=a[k],y=b[k];if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return (x>y?1:x<y?-1:0)*s});
+  document.querySelectorAll('th').forEach(th=>th.dataset.dir=th.dataset.k===k?SORT.dir:'');
+  $('#rows').innerHTML=DATA.map((r,i)=>`<tr data-k="${esc(r.site_key)}" class="${CUR===r.site_key?'sel':''}" onclick="openSite('${esc(r.site_key)}')">
+   <td class="num muted">${i+1}</td><td><div class="addr">${esc((r.address||'(no address)').split(';')[0])}</div><div class="muted">${esc(r.suburb||'')} · ${esc(r.site_key.includes('+')?'assemblage '+r.parcel_ids.length+' parcels':'parcel '+r.site_key)}${r.source==='listing'?' · listed':''}${r.deal_status?' · '+esc(r.deal_status):''}</div>${r.rejected?`<div class="muted r-REJECT">${esc(r.reject_reason)}</div>`:''}</td>
+   <td>${esc(short[r.zone_name]||r.zone_name||'—')}</td><td class="num">${r.area_m2?Math.round(r.area_m2).toLocaleString():'—'}</td><td>${esc(r.typology||'—')}</td>
+   <td class="num">${r.base_yield??'—'}</td><td class="num">${fmt(r.rlv)}</td><td class="num">${fmt(r.headroom)}</td><td>${r.rejected?'':bandChip(r.band)}</td>
+   <td class="num">${pct(r.worst_margin)}</td><td class="num">${r.high_flags||''}</td></tr>`).join('')||`<tr><td colspan="11" class="note" style="padding:20px">No sites yet. Screen an address or run the off-market search.</td></tr>`;
+}
+document.querySelectorAll('th').forEach(th=>th.onclick=()=>{SORT={k:th.dataset.k,dir:SORT.k===th.dataset.k&&SORT.dir==='desc'?'asc':'desc'};render()});
+async function openSite(key){
+  CUR=key;render();const s=await api('/api/sf/sites/'+encodeURIComponent(key));const rec=s.record,h=s.headline||{};
+  if(selLayer)map.removeLayer(selLayer);selLayer=L.geoJSON(s.geojson,{style:{color:'#d97706',weight:3,fillOpacity:.15}}).addTo(map);map.fitBounds(selLayer.getBounds(),{maxZoom:18,paddingBottomRight:[0,Math.round(map.getSize().y*0.66)]});
+  const props=s.proposals||[];
+  $('#drawer').innerHTML=`<div class="dh"><h2>${esc((rec.address||'(no address)').split(';')[0])}</h2>
+   <div class="meta">${esc(rec.suburb||'')} · ${esc(s.site_key.includes('+')?'assemblage of '+s.parcel_ids.length+' parcels':'parcel '+s.site_key)} · titles ${esc((s.title_refs||[]).join(', ')||'unverified')} · checked ${new Date(s.last_checked).toLocaleDateString('en-NZ')}</div>
+   <div class="acts"><a class="btn" href="/api/sf/sites/${encodeURIComponent(key)}/pdf" target="_blank">One-page PDF</a><button onclick="rescreen()">Re-screen</button><button onclick="closeDrawer()">Close</button></div></div>
+  <section><div class="stat"><div><span>Headline</span><b>${esc(h.label||'none')}</b></div><div><span>Base yield</span><span class="big">${h.yield?.base??'—'}</span></div><div><span>Residual land value</span><span class="big">${fmt(h.rlv)}</span></div><div><span>Headroom</span><span class="big">${fmt(h.headroom)}</span></div><div><span>Band</span>${s.rejected?'<span class="chip b-reject">rejected</span>':bandChip(h.band)}</div></div>
+   ${(h.placeholders||[]).length?`<div class="warnbox">Uses placeholder inputs, not decision-grade: ${esc(h.placeholders.join(', '))}</div>`:''}
+   <p class="why">${esc(s.score_reason||'')}</p></section>
+  <section><h3>Site and zone</h3><dl class="kv"><dt>Area</dt><dd>${Math.round(rec.area_m2||0).toLocaleString()} m² <span class="note">(LINZ)</span></dd><dt>Zone</dt><dd>${esc(rec.zone_name||'unverified')}${rec.zone_share!=null&&rec.zone_share<.99?` (${Math.round(rec.zone_share*100)}% of site)`:''}</dd>
+   <dt>Title types</dt><dd>${esc((s.title_types||[]).join(', ')||'unverified')}</dd><dt>Road frontage</dt><dd>${rec.road_frontage_m?rec.road_frontage_m.toFixed(1)+' m (approx.)':rec.road_frontage_m===0?'none found':'unverified'}</dd>
+   <dt>Overlays</dt><dd>${esc((rec.overlays||[]).join(', ')||'none in loaded layers')}</dd><dt>PC120</dt><dd>${rec.pc120_depends?'affected (notified, not operative)'+(rec.pc120_zone_differs&&rec.pc120_proposed_zone?': proposed '+esc(rec.pc120_proposed_zone):''):rec.pc120_depends===false?'not flagged':'unverified'}</dd>
+   <dt>Plan version</dt><dd>${esc(planText(s.plan_version))}</dd></dl></section>
+  <section><h3>Gates</h3><ul class="list">${s.gates.map(g=>`<li><span class="sev r-${g.result}">${g.result}</span><span><b>${esc(g.gate)}</b> · ${esc(g.reason)}</span></li>`).join('')}</ul></section>
+  <section><h3>Flags</h3><ul class="list">${s.flags.map(f=>`<li><span class="sev sev-${f.severity}">${f.severity}</span><span>${esc(f.reason)}</span></li>`).join('')}</ul></section>
+  <section><h3>What can be done here</h3>${props.length?`<table class="mini"><tr><th>Typology</th><th class="num">Low</th><th class="num">Base</th><th class="num">High</th><th class="num">GDV</th><th class="num">RLV</th><th>Band</th></tr>
+   ${props.map(p=>`<tr class="${p===props[0]?'head':''}"><td>${esc(p.label)}<div class="note">${esc(p.key_constraint||'')}</div></td><td class="num">${p.yield.low??'—'}</td><td class="num">${p.yield.base??'—'}</td><td class="num">${p.yield.high??'—'}</td><td class="num">${fmt(p.gdv_gross)}</td><td class="num">${fmt(p.rlv)}</td><td>${bandChip(p.band)}</td></tr>`).join('')}</table>
+   <p class="note">Yields are rough estimates from area and placeholder land-per-unit figures; a designer's test fit refines them.</p>`:'<p class="note">No proposable typology.</p>'}</section>
+  ${props.length?feasoSection(props):''}
+  <section id="deal"></section>
+  <footer class="disc">${esc(s.footer)}</footer>`;
+  $('#drawer').classList.add('open');renderDeal(s);if(props.length)liveFeaso();
+}
+function planText(pv){if(!pv||!pv.plans)return 'unverified';const op=pv.plans.find(p=>p.status==='operative');const pc=pv.plans.find(p=>(p.plan_name||'').includes('120'));return `${op?op.version_label:'AUP'}; PC120 ${pc?pc.status:'unverified'}; last verified ${pv.last_verified||'?'}${pv.stale?' (over 30 days: re-check)':''}`}
+const FIELDS=[['units','Units / lots'],['sale_price_per_unit','Sale price / unit'],['gfa_per_unit_m2','GFA / unit m²'],['build_cost_per_m2','Build $/m² GFA'],['prelim_pct','Prelims %'],['prof_fees_pct','Fees %'],['contingency_pct','Contingency %'],['contributions_per_dwelling','DCs + Watercare / dwelling'],['infrastructure_per_lot','Infrastructure / lot'],['consenting_legal_survey','Consent, legal, survey'],['finance_rate_pct','Interest %'],['loan_to_cost_pct','Loan to cost %'],['programme_months','Programme months'],['drawdown_factor','Drawdown factor'],['selling_pct','Selling %'],['target_margin_pct','Target margin %']];
+function feasoSection(props){const p=props[0],i=p.inputs||{};return `<section><h3>Feasibility · live</h3>
+ <div class="grid"><label>Typology<select id="f_typ" onchange="liveFeaso(true)">${props.map(x=>`<option value="${x.typology}">${esc(x.label)}</option>`).join('')}</select></label>
+ <label>Margin basis<select id="f_margin_basis" onchange="liveFeaso()"><option ${i.margin_basis!=='cost'?'selected':''}>gdv</option><option ${i.margin_basis==='cost'?'selected':''}>cost</option></select></label>
+ <label>GST registered<select id="f_gst_registered" onchange="liveFeaso()"><option value="true" ${i.gst_registered!==false?'selected':''}>yes (GDV ÷ 1.15)</option><option value="false" ${i.gst_registered===false?'selected':''}>no</option></select></label>
+ ${FIELDS.map(([k,l])=>`<label>${l}<input id="f_${k}" type="number" step="any" value="${i[k]??(k==='units'?p.yield.base??'':'')}" class="${(p.placeholders||[]).includes(k)?'ph':''}" oninput="debounce(liveFeaso)"></label>`).join('')}
+ <label>Land price (test)<input id="f_land" type="number" step="any" placeholder="asking / RLV" oninput="debounce(liveFeaso)"></label></div>
+ <p class="note">Highlighted fields are placeholders. Blank dollar rates give "needs input", never a number.</p>
+ <div id="fout"></div>
+ <h3 style="margin-top:14px">JV scenario</h3><div class="grid"><label>Paid to landowner now<input id="j_up" type="number" step="any" value="0" oninput="debounce(liveFeaso)"></label><label>Paid at completion<input id="j_end" type="number" step="any" value="0" oninput="debounce(liveFeaso)"></label><label>Landowner profit share %<input id="j_sh" type="number" step="any" value="0" oninput="debounce(liveFeaso)"></label></div>
+ <div id="jout"></div><div style="margin-top:8px"><button onclick="liveFeaso(false,true)">Save this run</button></div></section>`}
+async function liveFeaso(resetTyp,save){
+  const typ=$('#f_typ').value,inputs={};FIELDS.forEach(([k])=>{const v=$('#f_'+k).value;if(v!=='')inputs[k]=Number(v)});inputs.margin_basis=$('#f_margin_basis').value;inputs.gst_registered=$('#f_gst_registered').value==='true';
+  if(resetTyp)delete inputs.units;
+  const land=$('#f_land').value,jv={upfront:$('#j_up').value,at_completion:$('#j_end').value,profit_share_pct:$('#j_sh').value};
+  const r=await api(`/api/sf/sites/${encodeURIComponent(CUR)}/feaso`,{body:{typology:typ,inputs,land_price:land===''?null:Number(land),jv,save:!!save}});
+  if(r.status!=='ok'){$('#fout').innerHTML=`<div class="warnbox">Needs input: ${esc(r.needs_input.join(', '))}</div>`;$('#jout').innerHTML='';return}
+  FIELDS.forEach(([k])=>{const v=r.inputs[k],el=$('#f_'+k);if(v!=null&&(resetTyp||el.value===''))el.value=v});
+  const f=r.feaso,c=f?f.costs:{},row=(a,b,cls='')=>`<tr class="${cls}"><td>${a}</td><td class="num">${b}</td></tr>`;
+  $('#fout').innerHTML=(r.placeholders.length?`<div class="warnbox">Uses placeholder inputs, not decision-grade: ${esc(r.placeholders.join(', '))}</div>`:'')+(f?`<table class="mini">
+   ${row('GDV gross / net',fmt(f.gdv_gross)+' / '+fmt(f.gdv_net))}${row('Construction',fmt(c.construction))}${row('Prelims + fees + contingency',fmt(c.prelims+c.prof_fees+c.contingency))}${row('Contributions + infrastructure',fmt(c.contributions+c.infrastructure))}
+   ${row('Consenting, legal, survey',fmt(c.consenting_legal_survey))}${row('Selling',fmt(c.selling))}${row('Finance (capitalised)',fmt(f.finance))}${row('Land ('+(land===''?'asking or RLV':'your test price')+')',fmt(f.land_price))}
+   ${row('Profit',fmt(f.profit),'head')}${row('Margin on GDV / cost',pct(f.margin_on_gdv)+' / '+pct(f.margin_on_cost),'head')}${row('Residual land value @ target',r.rlv.rlv==null?esc(r.rlv.reason):fmt(r.rlv.rlv),'head')}${row('Band',bandChip(r.band))}</table>
+   ${r.margin_drivers?`<div class="warnbox">Margin looks too high. Biggest levers: ${r.margin_drivers.map(d=>esc(d.input)+' (−'+d.margin_drop_pts.toFixed(1)+' pts per 10%)').join(', ')}</div>`:''}
+   <h3 style="margin-top:12px">Stress cases</h3><table class="mini"><tr><th>Case</th><th class="num">Profit</th><th class="num">Margin GDV</th><th>Band</th></tr>${Object.entries(r.stress.cases).map(([k,v])=>`<tr class="${k==='all combined'?'head':''}"><td>${esc(k)}</td><td class="num">${fmt(v.profit)}</td><td class="num">${pct(v.margin_on_gdv)}</td><td>${bandChip(v.band)}</td></tr>`).join('')}</table>
+   <p class="note">Worst case (all combined) ${pct(r.stress.worst_case_margin_on_gdv)} · worst single: ${esc(r.stress.worst_single)}. Land held fixed.</p>`:'');
+  const j=r.jv;$('#jout').innerHTML=j?`<table class="mini">${row('Landowner receives (total)',fmt(j.landowner_total))}${row('of which profit share',fmt(j.landowner_profit_share))}${row('Developer net profit',fmt(j.developer_net_profit),'head')}${row('Developer equity in',fmt(j.developer_equity))}${row('Equity multiple',j.equity_multiple==null?'n/a (no equity)':j.equity_multiple.toFixed(2)+'×','head')}</table>`:'';
+  if(save)alert('Saved.');
+}
+function renderDeal(s){const d=s.deal||{status:'candidate',key_dates:{}};const st=['candidate','approached','conditional agreement signed','consent lodged','consent granted','sold/JV','dropped'];
+  $('#deal').innerHTML=`<h3>Deal tracker</h3><div class="grid"><label>Status<select id="d_status">${st.map(x=>`<option ${x===d.status?'selected':''}>${x}</option>`).join('')}</select></label>
+  <label>Long-stop date<input id="d_long_stop_date" type="date" value="${d.long_stop_date||''}"></label><label>Consent costs paid by<input id="d_consent_costs_paid_by" value="${esc(d.consent_costs_paid_by||'')}" placeholder="me / landowner / shared"></label>
+  <label>Consent budget<input id="d_consent_budget" type="number" value="${d.consent_budget??''}"></label><label>Consent spent<input id="d_consent_spent" type="number" value="${d.consent_spent??0}"></label><label>Deposit at risk<input id="d_deposit_at_risk" type="number" value="${d.deposit_at_risk??0}"></label></div>
+  <label class="note" style="display:block;margin-top:6px">Conditions<textarea id="d_conditions" style="width:100%;height:46px">${esc(d.conditions||'')}</textarea></label>
+  <label class="note" style="display:block">Notes<textarea id="d_notes" style="width:100%;height:46px">${esc(d.notes||'')}</textarea></label>
+  <p><b>Money at risk before consent: ${fmt(d.money_at_risk??0)}</b>${d.consent_budget_remaining!=null?` · consent budget left ${fmt(d.consent_budget_remaining)}`:''}</p><button onclick="saveDeal()">Save deal</button>`}
+async function saveDeal(){const b={};['status','long_stop_date','consent_costs_paid_by','consent_budget','consent_spent','deposit_at_risk','conditions','notes'].forEach(k=>{const v=$('#d_'+k).value;b[k]=v===''?null:(['consent_budget','consent_spent','deposit_at_risk'].includes(k)?Number(v):v)});
+  const d=await api('/api/sf/deals/'+encodeURIComponent(CUR),{method:'PUT',body:b});renderDeal({deal:d});load()}
+function closeDrawer(){$('#drawer').classList.remove('open');CUR=null;if(selLayer)map.removeLayer(selLayer);render()}
+async function rescreen(){const s=await api('/api/sf/sites/'+encodeURIComponent(CUR));await api('/api/sf/address',{body:{address:'parcel',parcel_id:s.parcel_ids[0]}});openSite(CUR);load()}
+async function byAddress(){const a=$('#addr').value.trim();if(a.length<4)return;const r=await api('/api/sf/address',{body:{address:a}});
+  if(r.status==='ok'){await load();openSite(r.site_key)}else if(r.status==='choose'){openModalHtml(`<h3>Several parcels match</h3><ul class="list">${r.matches.map(m=>`<li><button onclick="pick(${m.parcel_id})">Screen</button> ${esc(m.full_address)} · ${Math.round(m.area_m2)} m² · ${esc(short[m.zone_name]||m.zone_name||'')}</li>`).join('')}</ul>`)}else alert(r.reason||r.status)}
+async function pick(pid){closeModal();const r=await api('/api/sf/address',{body:{address:'parcel',parcel_id:pid}});await load();if(r.site_key)openSite(r.site_key)}
+async function runCandidates(){if(!confirm('Screen every candidate parcel and assemblage in the loaded area? This can take a while.'))return;await api('/api/sf/run',{body:{}});alert('Started. Refresh the table in a few minutes.')}
+function openModalHtml(h){$('#mbox').innerHTML=h+'<p style="text-align:right"><button onclick="closeModal()">Close</button></p>';$('#modal').classList.add('open')}
+function closeModal(){$('#modal').classList.remove('open')}
+async function openModal(kind){
+  if(kind==='listing')openModalHtml(`<h3>Paste listings</h3><p class="note">One per line: <code>address | price | url</code>. Or paste CSV with columns address, price, url. Listings you view yourself; nothing is scraped.</p><textarea id="ltext"></textarea><p><button class="primary" onclick="sendListings()">Import and screen</button></p><div id="lres"></div>`);
+  if(kind==='titles')openModalHtml(`<h3>Import title search results</h3><p class="note">Only from title searches you ordered. CSV columns: title_no, owners (semicolon-separated), estate, legal_access (yes .../no), easements_covenants, source, search_date. Owner names are used to group adjacent parcels and are never exported.</p><textarea id="ttext"></textarea><p><button class="primary" onclick="sendTitles()">Import</button></p><div id="tres"></div>`);
+  if(kind==='assump'){const c=await api('/api/sf/config');openModalHtml(`<h3>Assumptions in use</h3><p class="note">Plan: ${esc(planText(c.plan_version))}. Consent history check: ${c.consent_history_check?'on':'off'}. Edit config/sitefinder.yaml to change.</p><table class="mini"><tr><th>Name</th><th>Value</th><th>Source</th></tr>${c.assumptions.map(a=>`<tr class="${a.placeholder?'ph':''}"><td>${esc(a.name)}</td><td>${esc(JSON.stringify(a.value))}</td><td class="note">${esc(a.source||'')}</td></tr>`).join('')}</table>`)}
+  if(kind==='deals'){const d=await api('/api/sf/deals');openModalHtml(`<h3>Deals</h3><table class="mini"><tr><th>Site</th><th>Status</th><th>Long-stop</th><th class="num">At risk</th></tr>${d.deals.map(x=>`<tr onclick="closeModal();openSite('${esc(x.site_key)}')" style="cursor:pointer"><td>${esc((x.address||x.site_key).split(';')[0])}</td><td>${esc(x.status)}</td><td>${esc(x.long_stop_date||'')}</td><td class="num">${fmt(x.money_at_risk)}</td></tr>`).join('')||'<tr><td colspan=4 class="note">No deals yet.</td></tr>'}</table>`)}
+}
+async function sendListings(){const t=$('#ltext').value,csv=/^address\s*,/i.test(t);const r=await api(csv?'/api/sf/listings/csv':'/api/sf/listings/paste',{body:{text:t}});$('#lres').innerHTML=`<p>${r.stored} stored, ${r.matched} matched and screened.</p>${r.unmatched.map(u=>`<div class="note">${esc(u.address)}: ${esc(u.reason)}</div>`).join('')}`;load()}
+async function sendTitles(){const r=await api('/api/sf/titles/import',{body:{text:$('#ttext').value}});$('#tres').innerHTML=`<p>${r.imported} imported. ${esc(r.note)}</p>`}
+(async()=>{CFG=await api('/api/sf/config');CFG.target_zones.forEach(z=>$('#zone').insertAdjacentHTML('beforeend',`<option value="${esc(z)}">${esc(short[z]||z)}</option>`));load()})();
+</script></body></html>

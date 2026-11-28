@@ -45,6 +45,7 @@ LAYERS = {
     "hz_landslide_large": ("Large_Scale_Landslide_Susceptibility", 0),
     "hz_liquefaction": ("Liquefaction_Vulnerability_Calibrated_Assessment", 0),
     "hz_tsunami": ("Tsunami_Evacuation_Zone", 0),
+    "hz_overland_flow": ("Overland_Flow_Paths", 0),   # Site Finder: high-severity flag (polylines)
 }
 
 def load_env():

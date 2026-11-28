@@ -4,6 +4,18 @@ Legend: **Done** = built and tested. **Done, needs you** = built; shows "needs i
 Tests: 283 (`make test`). Bootstrap proven on a slice (docs/BOOTSTRAP.md). Validation report: `docs/VALIDATION.md` (`make validate`): NO-GO until your spot-checks and calibration data exist.
 Checklist of the autopilot run: docs/AUTOPILOT.md. Explanations: docs/IPHONE_TEST.md (start here), PART7_STEP4.md, DEALSHEET_RANKING_CALIBRATION.md, DEVELOPMENT_FLOW.md, SCREENING_OUTREACH.md, SCALE.md, CONFLICTS.md.
 
+## Development Site Finder (owner spec docs/sitefinder/SPEC.md, started 2026-11-28)
+| Step | Status | Notes |
+|---|---|---|
+| 1 Feaso + tests | Done | RLV bisection, finance on average drawn balance, GST, JV, bands, stress; 13 hand-calculated tests |
+| 2 Parcel by address | Done | LINZ addresses -> core.sites; `/sitefinder` UI and `/api/sf/address` |
+| 3 Constraint screen and yield | Done, needs you | gates with reasons, flags, low/base/high yields from placeholder land-per-unit figures |
+| 4 Candidates from LINZ | Done | Mount Albert slice: 3,638 parcels + 98 assemblages, 310 rejected, 0 errors, re-runs idempotent |
+| 5 Assemblage | Done | same single title, or same owner from imported title searches only |
+| 6 JV, stress, report/PDF | Done | one-page PDF; deal tracker |
+| 7 UI polish | Done | table + map + detail panel, live feaso and JV |
+| Owner checks | Needs you | your rates and comparable sales (feaso shows needs input until then), the 20-site fixture (`scripts/sitefinder_fixture.py`), your 5 test parcels |
+
 ## Part 1: Master brief
 | Step | Status | Notes |
 |---|---|---|

@@ -16,11 +16,12 @@ gates:
     - Business - Town Centre Zone
   min_site_m2: {value: 600, placeholder: true, source: "your threshold; change to suit"}
   reject_title_types: [Leasehold, Unit Title]    # unless a whole-complex candidate is imported on request
-  blocking_overlays:        # overlay present on the site => reject (major overlays); others are flags
-    - Historic Heritage Overlay Extent of Place
-    - Significant Ecological Areas Overlay
-    - Outstanding Natural Features Overlay
-    - Outstanding Natural Landscapes Overlay
+  blocking_overlays:        # name as in core.sites.overlays -> raw table; reject when it covers >= blocking_min_share of the site, else flag as partial
+    Historic Heritage Extent of Place: raw.ac_ov_heritage_extent
+    Significant Ecological Area: raw.ac_ov_sea
+    Outstanding Natural Feature: raw.ac_ov_onf
+    Outstanding Natural Landscape: raw.ac_ov_onl
+  blocking_min_share: {value: 0.5, placeholder: true, source: "your threshold: share of the site under a major overlay that rejects it"}
 
 bands:                      # on margin_on_gdv, checked top-down
   - {min: 0.50, label: "OUTLIER: verify inputs"}
@@ -57,3 +58,43 @@ expected_land_price:
   rating_valuation_factor: {value: null, placeholder: false, source: "your factor; rating valuations are not openly published (unverified)"}
 
 consent_history_check: false   # spec 7c, default OFF
+
+# Typologies the tool can propose, and which zones allow them. Density is NOT hard-coded: these are rough, cautious screening
+# figures (placeholder: true) to be replaced after a designer's test fit, and checked against the live plan (operative + PC120).
+typologies:
+  subdivision_lots:
+    label: "Subdivision into vacant lots"
+    zones: [Residential - Mixed Housing Suburban Zone, Residential - Mixed Housing Urban Zone, Residential - Terrace Housing and Apartment Building Zone]
+    lot_size_from_rules: true          # min net site area from analytics.rules (AUP E38 / zone chapters); unverified when not loaded
+    sale_basis: per lot
+  townhouses:
+    label: "Townhouses (terrace / duplex)"
+    zones: [Residential - Mixed Housing Suburban Zone, Residential - Mixed Housing Urban Zone, Residential - Terrace Housing and Apartment Building Zone, Business - Mixed Use Zone]
+    land_per_unit_m2:                  # site area per dwelling, low/base/high yield (larger area = fewer units = low case)
+      Residential - Mixed Housing Suburban Zone: {low: 350, base: 300, high: 250}
+      Residential - Mixed Housing Urban Zone: {low: 250, base: 200, high: 160}
+      Residential - Terrace Housing and Apartment Building Zone: {low: 180, base: 150, high: 120}
+      Business - Mixed Use Zone: {low: 180, base: 150, high: 120}
+    gfa_per_unit_m2: 120
+    placeholder: true
+    sale_basis: per unit
+  low_rise_apartments:
+    label: "Low-rise apartments"
+    zones: [Residential - Terrace Housing and Apartment Building Zone, Business - Mixed Use Zone, Business - Town Centre Zone]
+    min_site_m2: 1000                  # below this, apartments are not proposed (placeholder)
+    land_per_unit_m2:
+      Residential - Terrace Housing and Apartment Building Zone: {low: 70, base: 55, high: 45}
+      Business - Mixed Use Zone: {low: 60, base: 45, high: 35}
+      Business - Town Centre Zone: {low: 60, base: 45, high: 35}
+    gfa_per_unit_m2: 70
+    placeholder: true
+    sale_basis: per unit
+large_site_m2: {value: 10000, placeholder: true, source: "sites this big are masterplan-scale: area-based yield is flagged as not credible"}
+existing_coverage_flag_pct: {value: 40, placeholder: true, source: "existing buildings covering this share of the site are flagged (price likely well above land value)"}
+existing_footprint_flag_m2: {value: 1000, placeholder: true, source: "existing building footprint above this is flagged"}
+rank_yield_cap: {value: 50, placeholder: true, source: "when the feaso needs input, ranking uses min(base yield, this cap) so very large sites do not dominate"}
+access_deduction_pct: {value: 15, placeholder: true, source: "share of site lost to a JOAL/driveway when more than 2 units; replace after test fit"}
+
+# Comparable new-build sale prices, entered by you (spec section 4: manual provider first). Without one, GDV and the feaso are "needs input".
+# - {suburb: Mt Albert, typology: townhouses, price: 1150000, gst_inclusive: true, source: "3 sales, 12 Example St etc.", date: 2026-11-01}
+comparables: []
