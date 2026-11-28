@@ -154,7 +154,8 @@ def _head(ws, row, ncols):
         cell.alignment = Alignment(wrap_text=True, vertical="center")
 
 
-def build(path: str) -> dict:
+def build(path: str, min_units: int | None = None) -> dict:
+    """min_units: keep only sites whose default typology yields at least this many units (base case); the full list stays in the database and CSV."""
     cfg = auckland.config(); ok, rej, run = _sites()
     wb = Workbook()
 
@@ -210,7 +211,13 @@ def build(path: str) -> dict:
     ws = wb.create_sheet("Sites")
     for i, h in enumerate(COLS, start=1): ws.cell(row=1, column=i, value=h)
     _head(ws, 1, len(COLS)); ws.row_dimensions[1].height = 48
-    ok = rank_sites(ok, cfg)
+    ok = rank_sites(ok, cfg); total = len(ok)
+    if min_units:
+        def _units(s):
+            y = s["yields"] or {}; t = y.get("townhouses" if s["_typ"] == "Townhouses" else "low_rise_apartments") or {}
+            return t.get("base") or 0 if s["_typ"] else 0
+        ok = [s for s in ok if _units(s) >= min_units]
+        for i, s in enumerate([s for s in ok if s["_rank"]], 1): s["_rank"] = i   # rank within the exported set
     n = len(ok); last = n + 1
     I = lambda r: NAMES[r]
     for r, s in enumerate(ok, start=2):
@@ -344,7 +351,7 @@ def build(path: str) -> dict:
     _head(wsrc, 1, len(hdr))
     rows = [[f"Sites!A1:{get_column_letter(len(COLS))}{last}", "Site Finder database (PostGIS)", "sitefinder.sites (NOT rejected)", "Run by Claude",
              "Off-market screen of every LINZ parcel in target zones over the loaded area, plus assemblages", f"run {run['id']}", f"{run['finished_at']:%Y-%m-%d %H:%M} UTC",
-             "", n, "Sorted by tool score; finance and feasibility recomputed as formulas over Inputs", "Underlying data: LINZ parcels, titles, addresses (CC BY 4.0); Auckland Council zones, overlays, flood and overland flow layers (CC BY 4.0)"],
+             "", n, ("Sorted by export rank; " + (f"only sites with {min_units}+ units (base case) of {total} screened; " if min_units else "") + "finance and feasibility recomputed as formulas over Inputs"), "Underlying data: LINZ parcels, titles, addresses (CC BY 4.0); Auckland Council zones, overlays, flood and overland flow layers (CC BY 4.0)"],
             [f"Rejected!A1:F{len(rej) + 1}", "Site Finder database (PostGIS)", "sitefinder.sites (rejected)", "Run by Claude", "Same run, sites failing a gate", f"run {run['id']}",
              f"{run['finished_at']:%Y-%m-%d %H:%M} UTC", "", len(rej), "Sorted by suburb and address", ""],
             ["Inputs!B5:B26, Inputs!F5:I40", "config/sitefinder.yaml", "feaso_defaults, typologies, comparables", "Run by Claude", "Cautious placeholders with sources (see column D / I)", "",
@@ -359,9 +366,11 @@ def build(path: str) -> dict:
                 if cell.font and cell.font.name != FONT:
                     cell.font = Font(name=FONT, bold=cell.font.bold, italic=cell.font.italic, size=cell.font.size, color=cell.font.color)
     wb.save(path)
-    return {"path": path, "sites": n, "rejected": len(rej), "suburbs": suburbs, "columns": L}
+    return {"path": path, "sites": n, "screened": total, "rejected": len(rej), "suburbs": suburbs, "columns": L}
 
 
 if __name__ == "__main__":
-    out = sys.argv[1] if len(sys.argv) > 1 else "out/sitefinder/site_finder.xlsx"
-    r = build(out); print({k: v for k, v in r.items() if k != "columns"})
+    args = [a for a in sys.argv[1:] if not a.startswith("--min-units=")]
+    mu = next((int(a.split("=", 1)[1]) for a in sys.argv[1:] if a.startswith("--min-units=")), None)
+    out = args[0] if args else "out/sitefinder/site_finder.xlsx"
+    r = build(out, min_units=mu); print({k: v for k, v in r.items() if k != "columns"})
