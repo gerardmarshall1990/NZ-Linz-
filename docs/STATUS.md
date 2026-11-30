@@ -93,3 +93,10 @@ Done (three columns, honest "best" rule, hazard rule tested).
 
 ## Blocked on you
 docs/BLOCKERS.md is the current list. Highest value first: `APP_PASSWORD` and `TS_AUTHKEY` (open the app on your iPhone: docs/IPHONE_TEST.md); reply to the 10 standards checks; Ngā Paerewa and Building Code documents (docs/sources_manual/README.md); the Council's AC1021, portal screens and fee schedule; your real running costs and QS quotes; stage probabilities and some logged minutes; engineer fees and playbook content; `BACKUP_PASSPHRASE` and the private backup repo; `ANTHROPIC_API_KEY` and model; HealthCERT list and census file; Trade Me keys.
+
+## 2026-11-30 Site Finder: whole-of-Auckland run
+- LINZ + Council loaded for all Auckland (SLICE_BBOX off); core.sites rebuilt; screen of 184,467 candidates finished (run resumed after a container restart with `skip_checked_since` and 3 workers).
+- Result: 175,592 sites screened as candidates, 8,876 rejected (Unit Title 4,763; Leasehold 789; shared access lots 316; heritage extent 308; ONF 241; others). 188 suburbs.
+- 17,382 sites take 5+ units (base case). Exported to four Google Sheets by latitude band (session upload limit ~3 MB per file): North Shore & Northwest 4,113; Central & West 4,650; Isthmus South & East 4,151; South 4,468.
+- With placeholder rates and the Mount Albert default sale price everywhere, no site shows a positive residual land value; the export rank therefore reflects yield and site size more than location until suburb sale prices are entered on each Inputs tab.
+- Next: owner enters suburb sale prices and real rates; consider loading land use (OSM or council) to drop schools, churches and similar sites.

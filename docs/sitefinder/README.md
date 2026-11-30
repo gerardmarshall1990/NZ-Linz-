@@ -26,6 +26,7 @@ It is a **screening tool**: yields are rough, rates are yours, and anything it c
 | Title search results you ordered | UI "Import titles" (CSV: title_no, owners, estate, legal_access, easements_covenants, source, search_date) |
 | Ranked CSV | `/api/sf/sites.csv` |
 | Live workbook (Google Sheets / Excel) | `python3 -m backend.sitefinder.workbook out/sitefinder/site_finder.xlsx`, then upload to Drive (converts to a Google Sheet). Inputs tab drives every result; Sites tab has filters, a lot-scale rank and the full feaso per row as formulas; Dashboard has the top 20, suburb summary and charts |
+| Auckland-wide export (split for Google Sheets) | Uploads from a session are limited to about 3 MB per file, so split by area: `python3 -m backend.sitefinder.workbook out/sitefinder/auckland_5plus_part1.xlsx --min-units=5 --lat-band=-36.86, --label="..."` (bands used on 2026-11-30: north of -36.86, -36.90 to -36.86, -36.94 to -36.90, south of -36.94; about 4,100 to 4,700 sites and 2.3 MB each). After upload, in Google Sheets replace `_xlws.FILTER` with `FILTER` (Find and replace, search in formulas) or the suburb medians show #NAME?. |
 | One-page PDF | detail panel "One-page PDF" (`/api/sf/sites/{site_key}/pdf`) |
 | Tests | `make test` (all) or `pytest tests/test_sitefinder_*.py` |
 
